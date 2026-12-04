@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+/* Tokens do ozoStation. Os nomes e valores são as variáveis do protótipo do
+   Pencil (untitled.pen): mudou lá, mude aqui. Use sempre os tokens
+   (bg-surface, text-ink-2...), nunca hex solto nos componentes.
+   Atenção: no Pencil "blue" é a cor da ação principal (quase preto no claro,
+   quase branco no escuro), não um azul. O azul de link é "link". */
+:root {
+  color-scheme: light;
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f4f4f5;
+  --border: #e4e4e7;
+  --ink: #09090b;
+  --ink-2: #52525b;
+  --ink-3: #a1a1aa;
+  --blue: #18181b;
+  --on-primary: #ffffff;
+  --blue-deep: #1e40af;
+  --blue-soft: #eff6ff;
+  --link: #2563eb;
+  --amber: #a16207;
+  --amber-soft: #fefce8;
+  --green: #15803d;
+  --green-soft: #f0fdf4;
+  --red: #dc2626;
+  --red-soft: #fef2f2;
+  --nav-bg: #fafafa;
+  --nav-text: #52525b;
+  --nav-active: #f4f4f5;
+  --java-bg: #fff7ed;
+  --java-border: #fed7aa;
+  --java-text: #9a3412;
+  --js-bg: #fefce8;
+  --js-border: #fef08a;
+  --js-text: #854d0e;
+  --vv-border: #bfdbfe;
+  --shadow: #00000018;
+}
+
+/* Tema escuro. Vale em dois casos: a pessoa escolheu "Escuro" no menu
+   (data-theme="dark" no <html>) ou deixou em "Sistema" e o macOS está escuro.
+   Os dois blocos têm os mesmos valores: mudou um, mude o outro. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #09090b;
+  --surface: #18181b;
+  --surface-2: #27272a;
+  --border: #27272a;
+  --ink: #fafafa;
+  --ink-2: #a1a1aa;
+  --ink-3: #71717a;
+  --blue: #fafafa;
+  --on-primary: #09090b;
+  --blue-deep: #93c5fd;
+  --blue-soft: #172554;
+  --link: #60a5fa;
+  --amber: #facc15;
+  --amber-soft: #2a2410;
+  --green: #4ade80;
+  --green-soft: #0f2a1a;
+  --red: #f87171;
+  --red-soft: #2a1212;
+  --nav-bg: #09090b;
+  --nav-text: #a1a1aa;
+  --nav-active: #27272a;
+  --java-bg: #2a1a0e;
+  --java-border: #7c3a12;
+  --java-text: #fdba74;
+  --js-bg: #2a2410;
+  --js-border: #854d0e;
+  --js-text: #fde047;
+  --vv-border: #1e3a8a;
+  --shadow: #00000066;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #09090b;
+    --surface: #18181b;
+    --surface-2: #27272a;
+    --border: #27272a;
+    --ink: #fafafa;
+    --ink-2: #a1a1aa;
+    --ink-3: #71717a;
+    --blue: #fafafa;
+    --on-primary: #09090b;
+    --blue-deep: #93c5fd;
+    --blue-soft: #172554;
+    --link: #60a5fa;
+    --amber: #facc15;
+    --amber-soft: #2a2410;
+    --green: #4ade80;
+    --green-soft: #0f2a1a;
+    --red: #f87171;
+    --red-soft: #2a1212;
+    --nav-bg: #09090b;
+    --nav-text: #a1a1aa;
+    --nav-active: #27272a;
+    --java-bg: #2a1a0e;
+    --java-border: #7c3a12;
+    --java-text: #fdba74;
+    --js-bg: #2a2410;
+    --js-border: #854d0e;
+    --js-text: #fde047;
+    --vv-border: #1e3a8a;
+    --shadow: #00000066;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-blue: var(--blue);
+  --color-on-primary: var(--on-primary);
+  --color-blue-deep: var(--blue-deep);
+  --color-blue-soft: var(--blue-soft);
+  --color-link: var(--link);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-green: var(--green);
+  --color-green-soft: var(--green-soft);
+  --color-red: var(--red);
+  --color-red-soft: var(--red-soft);
+  --color-nav-bg: var(--nav-bg);
+  --color-nav-text: var(--nav-text);
+  --color-nav-active: var(--nav-active);
+  --color-java-bg: var(--java-bg);
+  --color-java-border: var(--java-border);
+  --color-java-text: var(--java-text);
+  --color-js-bg: var(--js-bg);
+  --color-js-border: var(--js-border);
+  --color-js-text: var(--js-text);
+  --color-vv-border: var(--vv-border);
+  --color-shadow: var(--shadow);
+  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.5;
+}
