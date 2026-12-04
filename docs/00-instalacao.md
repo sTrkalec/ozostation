@@ -175,8 +175,8 @@ do macOS: é o comportamento esperado, escrito a partir da documentação.
 |:--|:--|:--|:--|:--|
 | Comando do Python | `python3` | `python` | `python3` | `python3` |
 | Python do ambiente isolado | `.venv/bin/python3` | `.venv\Scripts\python.exe` | `.venv/bin/python3` | `.venv/bin/python3` |
-| Botão "Escolher pasta/arquivo" | Finder | janela do Windows (PowerShell) | não tem: digite o caminho | não tem: digite o caminho |
-| Abrir a planilha / mostrar na pasta | `open` | Explorador de Arquivos | `xdg-open` | não abre: abra pelo Explorador |
+| Botão "Escolher pasta/arquivo" | Finder | janela do Windows (PowerShell) | não tem: digite o caminho | janela do Windows, com o caminho convertido por `wslpath` |
+| Abrir a planilha / mostrar na pasta | `open` | Explorador de Arquivos | `xdg-open` | Explorador de Arquivos, com o caminho convertido |
 | Excluir geração | cópia vai para a Lixeira | apaga a cópia | apaga a cópia | apaga a cópia |
 | Claude Code (para o ozo) | npm ou instalador | **winget** (`winget install Anthropic.ClaudeCode`) | npm ou instalador | npm ou instalador, dentro do WSL |
 
@@ -200,3 +200,16 @@ Pontos de atenção no Windows:
   PowerShell e o `npm run dev`: o site só enxerga programas novos ao iniciar.
 - O WSL é outro mundo: git, Python e Node de dentro do WSL não são os do
   Windows. Rode tudo de um lado só.
+
+### No WSL (Ubuntu/Debian)
+
+- **`python3 -m venv` falha dizendo que o `ensurepip` não está disponível:** o
+  Python do Ubuntu vem sem o suporte a ambiente isolado. Instale antes com
+  `sudo apt update && sudo apt install -y python3-venv python3-pip` e repita o
+  comando. A página Instalação mostra esse passo junto do openpyxl.
+- Os botões de escolher pasta e de abrir a planilha chamam programas do Windows
+  (`powershell.exe`, `explorer.exe`) e convertem o caminho com `wslpath`. Uma
+  pasta do Windows aparece no ozoStation como `/mnt/c/...`.
+- Foi relatado por quem testou no WSL (04/12/2026): o site sobe, detecta o
+  sistema e acha git e Python. O seletor de pasta e o aviso do `venv` foram
+  acrescentados depois desse teste e ainda não foram conferidos lá.

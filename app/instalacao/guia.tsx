@@ -94,11 +94,20 @@ type Receita = {
   python: { texto: string; comandos: string[]; depois: string };
   /** Comandos do ambiente isolado, depois do "cd" para a pasta do projeto. */
   openpyxl: string[];
+  /** Algo que precisa existir antes do ambiente isolado (no Ubuntu, o python3-venv). */
+  antesDoVenv?: { texto: string; comando: string };
   claude: { texto: string; comandos: string[] };
 };
 
 const REABRA = "Depois feche e abra de novo o Terminal e o ozoStation, para ele enxergar o programa.";
 const APT = "sudo apt update && sudo apt install -y git python3 python3-venv";
+// No Debian/Ubuntu o Python vem sem o módulo que cria ambientes isolados. Sem
+// ele, "python3 -m venv" falha dizendo que o ensurepip não está disponível.
+const ANTES_DO_VENV = {
+  texto:
+    "No Ubuntu/Debian o Python vem sem o suporte a ambiente isolado, mesmo já instalado. Se o comando “python3 -m venv” reclamar que o ensurepip ou o venv não está disponível, instale antes:",
+  comando: "sudo apt update && sudo apt install -y python3-venv python3-pip",
+};
 
 // O que instalar em cada sistema. Só o macOS foi testado de ponta a ponta; os
 // outros seguem a documentação de cada ferramenta.
@@ -163,6 +172,7 @@ const RECEITAS: Record<Plataforma, Receita> = {
       depois: REABRA,
     },
     openpyxl: ["python3 -m venv .venv", ".venv/bin/python3 -m pip install openpyxl"],
+    antesDoVenv: ANTES_DO_VENV,
     claude: {
       texto: "Com o Node.js que já está neste computador (o pacote pede a versão 22 ou mais nova):",
       comandos: ["npm install -g @anthropic-ai/claude-code@latest --registry=https://registry.npmjs.org/"],
@@ -172,7 +182,7 @@ const RECEITAS: Record<Plataforma, Receita> = {
     terminal: "terminal do WSL",
     comoAbrir: "o mesmo em que você iniciou o ozoStation",
     aviso:
-      "Você está no WSL (Linux dentro do Windows). O ozoStation ainda não foi testado aqui. Não há botão de escolher pasta nem de abrir a planilha: digite os caminhos em Configurações (pastas do Windows ficam em /mnt/c/…) e abra o arquivo gerado pelo Explorador.",
+      "Você está no WSL (Linux dentro do Windows). O ozoStation foi desenvolvido no macOS e aqui ainda está em teste. Os botões de escolher pasta e de abrir a planilha chamam o Windows e convertem o caminho (pastas do Windows ficam em /mnt/c/…); se algum não abrir, cole o caminho no campo.",
     git: {
       texto: "Um comando instala o git, o Python e o suporte a ambiente isolado dentro do WSL:",
       comandos: [APT],
@@ -184,6 +194,7 @@ const RECEITAS: Record<Plataforma, Receita> = {
       depois: REABRA,
     },
     openpyxl: ["python3 -m venv .venv", ".venv/bin/python3 -m pip install openpyxl"],
+    antesDoVenv: ANTES_DO_VENV,
     claude: {
       texto: "Dentro do WSL, com o Node.js que já está nele (o pacote pede a versão 22 ou mais nova):",
       comandos: ["npm install -g @anthropic-ai/claude-code@latest --registry=https://registry.npmjs.org/"],
@@ -298,6 +309,13 @@ export function GuiaInstalacao({ inicial }: { inicial: Ambiente }) {
             <span className="font-mono">.venv</span>), que o site usa sozinho quando existe. São três
             comandos, um de cada vez:
           </p>
+          {r.antesDoVenv && (
+            <>
+              <p className="rounded-md bg-amber-soft px-3 py-2 text-amber">{r.antesDoVenv.texto}</p>
+              <Comando texto={r.antesDoVenv.comando} />
+              <p>Depois, os três comandos:</p>
+            </>
+          )}
           <Comando texto={`cd "${pasta}"`} />
           {r.openpyxl.map((c) => (
             <Comando key={c} texto={c} />

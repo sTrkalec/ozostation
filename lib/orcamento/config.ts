@@ -286,7 +286,17 @@ export async function verificar(config: Config): Promise<Verificacao> {
 }
 
 /** true = este sistema tem um seletor nativo de pasta/arquivo que sabemos abrir. */
-export const temSeletorNativo = plataforma === "mac" || plataforma === "windows";
+export const temSeletorNativo = plataforma !== "linux";
+
+/**
+ * No WSL dá para chamar programas do Windows (powershell.exe, explorer.exe),
+ * mas os caminhos são diferentes dos dois lados: "C:\\Users\\x" no Windows é
+ * "/mnt/c/Users/x" no WSL. O comando `wslpath` faz a conversão.
+ */
+export async function caminhoWsl(caminho: string, para: "linux" | "windows"): Promise<string> {
+  const { stdout } = await exec("wslpath", [para === "linux" ? "-u" : "-w", caminho]);
+  return stdout.trim();
+}
 
 // Janela de escolha do Windows, via PowerShell (Windows Forms). O formulário
 // "TopMost" serve só para a janela abrir na frente do navegador.
@@ -312,18 +322,23 @@ if ($janela.ShowDialog($dono) -eq [System.Windows.Forms.DialogResult]::OK) { Wri
  * Abre o seletor nativo do sistema e devolve o caminho escolhido (null =
  * cancelou). O navegador não entrega o caminho real de uma pasta; quem pode
  * perguntar ao sistema é este servidor local: `osascript` no macOS, PowerShell
- * no Windows. Em Linux e WSL não há seletor: a pessoa digita o caminho.
+ * no Windows e também no WSL (que chama o PowerShell do Windows e converte o
+ * caminho). Em Linux puro não há seletor: a pessoa digita o caminho.
  */
 export async function escolherNoSistema(tipo: "pasta" | "arquivo"): Promise<string | null> {
   let caminho: string;
-  if (plataforma === "windows") {
+  if (plataforma === "windows" || plataforma === "wsl") {
     try {
       const { stdout } = await exec(
         "powershell.exe",
         ["-NoProfile", "-STA", "-Command", SELETOR_WINDOWS[tipo]],
-        { windowsHide: true },
+        // No WSL o PowerShell é iniciado a partir de uma pasta do Windows:
+        // ele reclama quando a pasta atual é um caminho do Linux.
+        { windowsHide: true, ...(plataforma === "wsl" && existsSync("/mnt/c") ? { cwd: "/mnt/c" } : {}) },
       );
       caminho = stdout.trim();
+      // A janela devolve um caminho do Windows; o ozoStation, no WSL, usa o do Linux.
+      if (caminho && plataforma === "wsl") caminho = await caminhoWsl(caminho, "linux");
     } catch {
       throw new Error("Não consegui abrir o seletor. Digite ou cole o caminho no campo.");
     }

@@ -12,6 +12,7 @@ import {
   resolverModelo,
   salvarConfig,
   scriptPython,
+  caminhoWsl,
   sugerirConfig,
   temSeletorNativo,
   verificar,
@@ -579,8 +580,7 @@ export async function abrirGeracao(
 
 /**
  * Abre um arquivo com o programa padrão, ou mostra onde ele está. macOS usa
- * `open`; Windows, o Explorador de Arquivos; Linux, `xdg-open`. No WSL não dá
- * para abrir programas do Windows com segurança daqui: a pessoa abre à mão.
+ * `open`; Windows e WSL, o Explorador de Arquivos; Linux, `xdg-open`.
  */
 async function abrirNoSistema(caminho: string, modo: "abrir" | "finder", pasta: string): Promise<void> {
   if (plataforma === "mac") {
@@ -591,7 +591,13 @@ async function abrirNoSistema(caminho: string, modo: "abrir" | "finder", pasta: 
   } else if (plataforma === "linux") {
     await exec("xdg-open", [modo === "finder" ? pasta : caminho]);
   } else {
-    throw new Error(`Abra o arquivo manualmente em ${abreviar(pasta)}.`);
+    // WSL: o Explorador do Windows abre o arquivo, mas precisa do caminho no formato do Windows.
+    try {
+      const noWindows = await caminhoWsl(caminho, "windows");
+      await exec("explorer.exe", modo === "finder" ? [`/select,${noWindows}`] : [noWindows]).catch(() => {});
+    } catch {
+      throw new Error(`Não consegui abrir pelo Windows. Abra o arquivo manualmente em ${abreviar(pasta)}.`);
+    }
   }
 }
 
